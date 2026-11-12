@@ -6,3 +6,6 @@ default_perspective = "editor"
 [usd]
 default_scene = "scenes/habitat_marte.usda"
 scenes = ["scenes/habitat_marte.usda"]
+
+[modelica]
+paths = ["models"]

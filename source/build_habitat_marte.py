@@ -867,6 +867,426 @@ def create_site():
               (0, -15.135, 0.29), 0.18, mint, extrude=0.001)
 
 
+
+
+def realistic_module(name, center, footprint, height, wall_mat, trim_mat,
+                     ground=0.96, front_y=None):
+    """Quiet, field-buildable insulated module; Blender-native Z-up."""
+    x, y = center
+    w, d = footprint
+    zbase = ground
+    if front_y is None:
+        front_y = y - d / 2
+    box(f"{name} | shallow concrete footing", (x, y, zbase + 0.12),
+        (w + 0.16, d + 0.16, 0.22), concrete, 0.035)
+    box(f"{name} | insulated sandwich-panel shell",
+        (x, y, zbase + 0.22 + height / 2), (w, d, height),
+        wall_mat, 0.075)
+    box(f"{name} | roof edge", (x, y, zbase + 0.22 + height + 0.035),
+        (w + 0.04, d + 0.04, 0.07), roof_mat, 0.025)
+
+    # Narrow, flush corner trims and realistic divided glazing.
+    for side in (-1, 1):
+        box(f"{name} | corner extrusion",
+            (x + side * (w / 2 - 0.035), front_y - 0.015,
+             zbase + 0.22 + height / 2),
+            (0.07, 0.035, height - 0.06), trim_mat, 0.012)
+    for index, xx in enumerate((x - w * 0.23, x + w * 0.12)):
+        box(f"{name} | window gasket {index+1}",
+            (xx, front_y - 0.028, zbase + 1.78),
+            (1.42, 0.08, 0.82), graphite, 0.035)
+        box(f"{name} | insulated glazing {index+1}",
+            (xx, front_y - 0.075, zbase + 1.78),
+            (1.29, 0.022, 0.69), window_mat, 0.015)
+        box(f"{name} | window mullion {index+1}",
+            (xx, front_y - 0.09, zbase + 1.78),
+            (0.035, 0.018, 0.65), silver, 0.006)
+
+    door_x = x + w * 0.34
+    box(f"{name} | door frame", (door_x, front_y - 0.035, zbase + 1.34),
+        (1.05, 0.09, 2.25), trim_mat, 0.025)
+    box(f"{name} | insulated external door",
+        (door_x, front_y - 0.09, zbase + 1.34),
+        (0.90, 0.065, 2.12), door_mat, 0.025)
+    box(f"{name} | sill", (door_x, front_y - 0.48, zbase + 0.13),
+        (1.25, 0.82, 0.12), concrete, 0.025)
+
+    # Passive rain collection and modest rooftop ventilation equipment.
+    curve_tube(f"{name} | roof gutter",
+        [(x - w * 0.46, front_y - 0.06, zbase + 0.27 + height),
+         (x + w * 0.46, front_y - 0.06, zbase + 0.27 + height)],
+        0.025, silver)
+    for side in (-1, 1):
+        xx = x + side * w * 0.44
+        curve_tube(f"{name} | downpipe",
+            [(xx, front_y - 0.06, zbase + height + 0.2),
+             (xx, front_y - 0.06, zbase + 0.58),
+             (xx + side * 0.18, front_y - 0.10, zbase + 0.26)],
+            0.025, silver)
+    hvac_x = x - w * 0.27
+    box(f"{name} | packaged HVAC condenser",
+        (hvac_x, y + d * 0.22, zbase + height + 0.30),
+        (1.15, 0.78, 0.42), hvac_mat, 0.055)
+    for i in range(7):
+        xx = hvac_x - 0.40 + i * 0.13
+        box(f"{name} | condenser grille {i+1}",
+            (xx, y + d * 0.22 - 0.40, zbase + height + 0.30),
+            (0.025, 0.025, 0.25), graphite, 0.008)
+    return {"x": x, "y": y, "w": w, "d": d, "h": height,
+            "front_y": front_y, "door_x": door_x, "ground": ground}
+
+
+def greenhouse_field(center, ground=0.96):
+    """Compact research greenhouse with glazing, crop rows and service aisle."""
+    x, y = center
+    width, length = 6.0, 7.8
+    z0 = ground
+    box("Greenhouse | concrete perimeter curb", (x, y, z0 + 0.11),
+        (width + 0.22, length + 0.22, 0.20), concrete, 0.035)
+    box("Greenhouse | floor slab", (x, y, z0 + 0.22),
+        (width, length, 0.06), floor_mat, 0.018)
+
+    # Translucent polycarbonate panels are carried by a galvanized hoop frame.
+    arch_w, arch_h = width / 2, 2.45
+    for station in range(7):
+        yy = y - length * 0.48 + station * length * 0.16
+        pts = []
+        for i in range(25):
+            theta = math.pi * i / 24
+            pts.append((x + (arch_w - 0.08) * math.cos(theta), yy,
+                        z0 + 0.26 + arch_h * math.sin(theta)))
+        curve_tube(f"Greenhouse | galvanized hoop {station+1}",
+                   pts, 0.035, silver)
+    for side in (-1, 1):
+        xx = x + side * (arch_w - 0.06)
+        curve_tube(f"Greenhouse | lower longitudinal rail {side}",
+                   [(xx, y - length / 2, z0 + 0.72),
+                    (xx, y + length / 2, z0 + 0.72)], 0.025, silver)
+    # A continuous arched polycarbonate envelope follows the hoop frame.
+    cross_steps, station_steps = 24, 6
+    shell_verts, shell_faces = [], []
+    for station in range(station_steps + 1):
+        yy = y - length / 2 + length * station / station_steps
+        for cross in range(cross_steps + 1):
+            theta = math.pi * cross / cross_steps
+            shell_verts.append((x + (arch_w - 0.035) * math.cos(theta),
+                                yy,
+                                z0 + 0.27 + (arch_h - 0.015) * math.sin(theta)))
+    for station in range(station_steps):
+        for cross in range(cross_steps):
+            a = station * (cross_steps + 1) + cross
+            b = a + 1
+            d = (station + 1) * (cross_steps + 1) + cross
+            c = d + 1
+            shell_faces.append((a, b, c, d))
+    shell_mesh = bpy.data.meshes.new("Continuous arched polycarbonate shell")
+    shell_mesh.from_pydata(shell_verts, [], shell_faces)
+    shell_mesh.update()
+    shell = bpy.data.objects.new("Greenhouse | continuous polycarbonate shell", shell_mesh)
+    bpy.context.collection.objects.link(shell)
+    put_material(shell, greenhouse_glass)
+    for face in shell_mesh.polygons:
+        face.use_smooth = True
+    front = y - length / 2 - 0.025
+    for xx in (x - 0.53, x + 0.53):
+        box("Greenhouse | entrance jamb", (xx, front, z0 + 1.23),
+            (0.08, 0.12, 2.18), silver, 0.012)
+    box("Greenhouse | double service door", (x, front - 0.025, z0 + 1.19),
+        (0.95, 0.045, 1.98), window_mat, 0.02)
+
+    # Three raised growing benches with drip channels and restrained crop forms.
+    for row, xx in enumerate((x - 1.65, x, x + 1.65)):
+        for side in (-1, 1):
+            px = xx + side * 0.33
+            for yy in (y - 2.65, y + 2.35):
+                beam(f"Crop bench {row+1} | leg", (px, yy, z0 + 0.25),
+                     (px, yy, z0 + 0.95), 0.025, dark_metal)
+        box(f"Crop bench {row+1} | insulated trough",
+            (xx, y - 0.05, z0 + 0.98), (0.78, 5.35, 0.18),
+            trough_mat, 0.035)
+        box(f"Crop bench {row+1} | nutrient channel",
+            (xx, y - 0.05, z0 + 1.085), (0.58, 5.10, 0.035),
+            water_mat, 0.012)
+        for plant in range(11):
+            py = y - 2.35 + plant * 0.45
+            sphere(f"Greenhouse | crop canopy {row+1}-{plant+1}",
+                   (xx + random.uniform(-0.08, 0.08), py, z0 + 1.30),
+                   (0.20, 0.24, 0.15),
+                   crop_mats[plant % len(crop_mats)], 14, 8)
+    box("Greenhouse | service manifold cabinet",
+        (x + 2.52, y + 2.95, z0 + 0.92), (0.65, 0.55, 1.15),
+        utility_white, 0.045)
+    return {"x": x, "y": y, "width": width, "length": length}
+
+
+def pv_module(name, center, tilt=math.radians(10.0)):
+    """One full-size framed silicon PV module on a low fixed rack."""
+    x, y, z = center
+    width, depth = 1.82, 1.08
+    rot = (tilt, 0.0, 0.0)
+    box(f"{name} | aluminium perimeter frame", (x, y, z),
+        (width, depth, 0.055), silver, 0.025, rot)
+    box(f"{name} | tempered PV laminate", (x, y, z + 0.034),
+        (width - 0.075, depth - 0.075, 0.016), solar_blue, 0.008, rot)
+    for col in range(1, 6):
+        xx = x - width / 2 + width * col / 6
+        box(f"{name} | cell busbar {col}", (xx, y, z + 0.046),
+            (0.009, depth - 0.09, 0.008), solar_grid, 0.002, rot)
+    for row in (1, 2):
+        yy = y - depth / 2 + depth * row / 3
+        box(f"{name} | cell division {row}", (x, yy, z + 0.046),
+            (width - 0.09, 0.009, 0.008), solar_grid, 0.002, rot)
+    for xx in (x - width * 0.35, x + width * 0.35):
+        beam(f"{name} | rear rail",
+             (xx, y - depth * 0.38, z - 0.05),
+             (xx, y + depth * 0.38, z + depth * math.sin(tilt) - 0.05),
+             0.022, dark_metal, 8)
+        beam(f"{name} | front leg", (xx, y - depth * 0.38, 1.02),
+             (xx, y - depth * 0.38, z - 0.03), 0.026, dark_metal, 8)
+        rear_z = z + depth * math.sin(tilt) - 0.03
+        beam(f"{name} | rear leg", (xx, y + depth * 0.38, 1.02),
+             (xx, y + depth * 0.38, rear_z), 0.026, dark_metal, 8)
+
+
+def life_support_plant(center, ground=0.96):
+    """Visual ECLSS skid: water treatment, air revitalization and thermal hardware."""
+    x, y = center
+    z = ground
+    box("ECLSS | equipment skid", (x, y, z + 0.10),
+        (7.2, 2.7, 0.18), concrete, 0.035)
+    # Weather hood and modular equipment cabinets.
+    for i, xx in enumerate((x - 2.35, x - 0.55, x + 1.25)):
+        box(f"ECLSS | sealed service cabinet {i+1}",
+            (xx, y, z + 1.00), (1.50, 1.55, 1.70),
+            utility_white, 0.065)
+        box(f"ECLSS | recessed ventilation face {i+1}",
+            (xx, y - 0.79, z + 1.00), (0.80, 0.035, 0.66),
+            dark_metal, 0.012)
+        for vane in range(8):
+            zz = z + 0.72 + vane * 0.08
+            box(f"ECLSS | air grille {i+1}-{vane+1}",
+                (xx, y - 0.82, zz), (0.68, 0.025, 0.018),
+                silver, 0.004)
+        box(f"ECLSS | inspection display {i+1}",
+            (xx + 0.46, y - 0.81, z + 1.33), (0.18, 0.025, 0.22),
+            status_glass, 0.008)
+        for foot_x in (xx - 0.52, xx + 0.52):
+            box(f"ECLSS | cabinet foot", (foot_x, y, z + 0.20),
+                (0.10, 0.12, 0.25), dark_metal, 0.015)
+
+    # Low pressure gas vessels for oxygen reserve and CO2 processing.
+    for i, xx in enumerate((x + 2.55, x + 3.36)):
+        cylinder(f"ECLSS | gas receiver {i+1}",
+                 (xx, y + 0.10, z + 1.10), 0.32, 1.55,
+                 tank_paint, vertices=32, bevel=0.035)
+        cylinder(f"ECLSS | receiver head {i+1}",
+                 (xx, y + 0.10, z + 1.91), 0.27, 0.12,
+                 silver, vertices=32, bevel=0.02)
+        cylinder(f"ECLSS | isolation valve {i+1}",
+                 (xx, y + 0.10, z + 2.03), 0.07, 0.18,
+                 brass_mat, vertices=12, bevel=0.01)
+    # Two opaque potable/grey-water tanks with welded support bands.
+    for i, xx in enumerate((x - 5.15, x - 4.05)):
+        cylinder(f"Water train | vertical storage vessel {i+1}",
+                 (xx, y + 0.05, z + 1.18), 0.48, 2.05,
+                 tank_paint if i == 0 else water_mat,
+                 vertices=40, bevel=0.035)
+        for zz in (z + 0.48, z + 1.18, z + 1.88):
+            cylinder(f"Water train | vessel band {i+1}",
+                     (xx, y + 0.05, zz), 0.49, 0.055,
+                     silver, vertices=40, bevel=0.008)
+        cylinder(f"Water train | bolted service cap {i+1}",
+                 (xx, y + 0.05, z + 2.23), 0.25, 0.10,
+                 silver, vertices=24, bevel=0.015)
+
+    # Process piping is kept low and grouped along the skid edge.
+    for i, mat in enumerate((water_pipe_blue, grey_pipe, oxygen_pipe_red)):
+        zz = z + 0.43 + i * 0.17
+        curve_tube(f"ECLSS | service manifold {i+1}",
+            [(x - 4.7, y - 1.04, zz), (x - 2.7, y - 1.04, zz),
+             (x - 2.7, y - 0.93, zz + 0.25),
+             (x - 1.3, y - 0.93, zz + 0.25),
+             (x - 1.3, y - 0.93, zz),
+             (x + 2.1, y - 0.93, zz)], 0.035, mat)
+    # Plate heat exchanger / dry-cooler array, isolated from crew envelope.
+    box("Thermal control | radiator rack", (x + 2.28, y + 1.42, z + 1.35),
+        (2.15, 0.18, 1.35), dark_metal, 0.025)
+    for vane in range(13):
+        zz = z + 0.78 + vane * 0.095
+        box(f"Thermal control | radiator tube {vane+1}",
+            (x + 2.28, y + 1.30, zz), (1.90, 0.04, 0.026),
+            silver, 0.008)
+    beam("Thermal control | radiator support A",
+         (x + 1.55, y + 1.48, z + 0.55),
+         (x + 1.55, y + 1.48, z + 2.12), 0.026, dark_metal, 8)
+    beam("Thermal control | radiator support B",
+         (x + 3.02, y + 1.48, z + 0.55),
+         (x + 3.02, y + 1.48, z + 2.12), 0.026, dark_metal, 8)
+
+
+def create_realistic_site():
+    """Engineering-study site, grounded and restrained rather than a display diorama."""
+    clear_scene()
+    global concrete, silver, graphite, ivory, white, yellow, red_orange
+    global glass_blue, deep_glass, greenhouse_glass, solar_blue, solar_grid
+    global tire, paver_a, paver_b, foundation, window_mat, roof_mat, wall_mat
+    global door_mat, hvac_mat, utility_white, dark_metal, floor_mat, trough_mat
+    global water_mat, tank_paint, brass_mat, status_glass, water_pipe_blue
+    global grey_pipe, oxygen_pipe_red, crop_mats
+
+    concrete = material("Cast concrete and sealed yard", (0.42, 0.40, 0.36), 0.0, 0.92)
+    silver = material("Galvanized steel and aluminium", (0.52, 0.55, 0.54), 0.62, 0.38)
+    graphite = material("EPDM seals and graphite coating", (0.055, 0.062, 0.061), 0.05, 0.82)
+    ivory = material("Weathered insulation cladding", (0.72, 0.69, 0.61), 0.02, 0.78)
+    white = material("Powder coated equipment housing", (0.73, 0.75, 0.72), 0.12, 0.51)
+    yellow = material("Sun-faded safety yellow", (0.70, 0.43, 0.13), 0.03, 0.72)
+    red_orange = material("Door and service marking", (0.57, 0.23, 0.12), 0.03, 0.71)
+    glass_blue = material("Neutral insulated glazing", (0.18, 0.24, 0.27), 0.24, 0.20, 0.78)
+    deep_glass = material("Water sight glass", (0.075, 0.18, 0.19), 0.15, 0.22, 0.92)
+    greenhouse_glass = material("Low glare polycarbonate", (0.54, 0.66, 0.62), 0.0, 0.23, 0.16)
+    solar_blue = material("PV silicon laminate", (0.015, 0.028, 0.055), 0.58, 0.23)
+    solar_grid = material("PV busbars", (0.42, 0.47, 0.51), 0.78, 0.28)
+    tire = material("Rubber", (0.035, 0.038, 0.036), 0.0, 0.92)
+    paver_a = material("Fine gravel", (0.34, 0.24, 0.17), 0.0, 0.98)
+    paver_b = material("Aggregate flecks", (0.48, 0.34, 0.23), 0.0, 0.98)
+    foundation = material("Site foundations", (0.34, 0.34, 0.31), 0.04, 0.9)
+    window_mat = material("Low emissivity double glazing", (0.12, 0.18, 0.21), 0.15, 0.18, 0.82)
+    roof_mat = material("Light reflective roof membrane", (0.62, 0.63, 0.60), 0.04, 0.70)
+    wall_mat = ivory
+    door_mat = material("Utility door enamel", (0.46, 0.25, 0.15), 0.06, 0.67)
+    hvac_mat = material("HVAC galvanized casing", (0.56, 0.58, 0.56), 0.22, 0.56)
+    utility_white = material("Service equipment enclosure", (0.68, 0.70, 0.67), 0.12, 0.57)
+    dark_metal = material("Dark coated structural steel", (0.12, 0.14, 0.14), 0.47, 0.58)
+    floor_mat = material("Greenhouse sealed floor", (0.35, 0.36, 0.33), 0.02, 0.85)
+    trough_mat = material("Hydroponic trough polymer", (0.63, 0.65, 0.60), 0.02, 0.63)
+    water_mat = material("Potable water equipment", (0.18, 0.31, 0.37), 0.12, 0.54)
+    tank_paint = material("Opaque stainless process tanks", (0.60, 0.62, 0.59), 0.48, 0.37)
+    brass_mat = material("Valve bronze", (0.45, 0.32, 0.13), 0.67, 0.35)
+    status_glass = material("Equipment status lens", (0.10, 0.24, 0.21), 0.2, 0.2)
+    water_pipe_blue = material("Service pipe | water", (0.13, 0.28, 0.36), 0.34, 0.48)
+    grey_pipe = material("Service pipe | grey water", (0.31, 0.34, 0.32), 0.35, 0.52)
+    oxygen_pipe_red = material("Service pipe | oxygen", (0.51, 0.22, 0.16), 0.25, 0.54)
+    crop_mats = [material("Leaf crop | olive", (0.17, 0.27, 0.13), 0.0, 0.9),
+                 material("Leaf crop | muted green", (0.25, 0.34, 0.17), 0.0, 0.9),
+                 material("Leaf crop | dark green", (0.10, 0.20, 0.12), 0.0, 0.92)]
+    soil = ground_material(regolith_texture())
+    terrain_surface(soil)
+
+    # A modest vehicle apron and compact service paths sit directly on the soil.
+    box("Station yard | equipment and access apron", (-1.3, -0.3, 1.00),
+        (22.6, 13.0, 0.12), concrete, 0.12)
+
+    lab = realistic_module("Research laboratory", (-7.8, 0.6), (4.4, 3.8), 2.65,
+                           ivory, yellow)
+    habitat = realistic_module("Crew habitat", (-1.3, 0.6), (6.0, 4.0), 2.72,
+                              ivory, yellow)
+    operations = realistic_module("Operations module", (5.0, 0.6), (3.8, 3.8), 2.60,
+                                 white, yellow)
+    # A short insulated corridor keeps the modules functionally connected.
+    box("Intermodule passage | floor", (-4.55, -0.25, 1.15),
+        (2.05, 1.65, 0.20), concrete, 0.035)
+    box("Intermodule passage | insulated body", (-4.55, -0.25, 2.00),
+        (1.85, 1.42, 1.55), ivory, 0.06)
+    box("Intermodule passage | roof", (-4.55, -0.25, 2.82),
+        (1.98, 1.55, 0.10), roof_mat, 0.02)
+    # Pressure transition vestibule and canopy, with a real external stair.
+    hx, front = habitat["door_x"], habitat["front_y"]
+    box("Crew entry | vestibule", (hx, front - 0.70, 1.78),
+        (1.65, 1.08, 1.95), wall_mat, 0.10)
+    box("Crew entry | airlock door", (hx, front - 1.25, 1.73),
+        (0.83, 0.07, 2.03), door_mat, 0.035)
+    for step in range(3):
+        box(f"Crew entry | stair tread {step+1}",
+            (hx, front - 1.12 - 0.28 * step, 1.03 + step * 0.10),
+            (1.35, 0.35, 0.10), concrete, 0.02)
+    box("Crew entry | rain and sun canopy",
+        (hx, front - 0.82, 2.82), (1.95, 1.10, 0.12), roof_mat, 0.03)
+
+    greenhouse_field((-13.6, 0.65))
+    # Exterior ECLSS skid makes the closed-loop systems visible and locatable.
+    life_support_plant((0.55, 6.3))
+    # Low planted shade cloth / gravel work areas, not decorative paving.
+    for path_i, (x, y, length) in enumerate(((-10.5, -5.7, 5.7), (-3.0, -5.7, 5.0),
+                                            (4.4, -5.7, 4.6), (10.6, -3.0, 5.2))):
+        box(f"Access route | compacted lateritic gravel {path_i+1}",
+            (x + length / 2, y, 0.985), (length, 0.92, 0.035), paver_a, 0.015)
+
+    # 12 × ~1.96 m² modules, 23.8 m² total collecting area, low fixed racks.
+    # The 24 m² aggregate used by the Modelica system is a rounded study value.
+    for row in range(2):
+        for col in range(6):
+            xx = 7.75 + col * 1.99
+            yy = -9.2 + row * 1.46
+            pv_module(f"Solar field | module {row*6+col+1:02d}",
+                      (xx, yy, 2.07), tilt=math.radians(9.0))
+    # Inverter / battery enclosure adjacent to the array edge.
+    box("PV system | inverter and charge controller cabinet",
+        (7.15, -5.5, 1.72), (1.05, 0.85, 1.40), utility_white, 0.06)
+    box("PV system | lithium battery cabinet",
+        (8.62, -5.5, 1.72), (1.30, 0.92, 1.40), utility_white, 0.06)
+    for cabinet_x in (7.15, 8.62):
+        for vane in range(5):
+            box(f"PV system | ventilation slot {cabinet_x}-{vane}",
+                (cabinet_x, -5.94, 1.40 + vane * 0.13),
+                (0.52, 0.018, 0.022), graphite, 0.005)
+    curve_tube("PV system | buried cable duct", [
+        (7.6, -6.0, 1.02), (7.6, -4.95, 1.02), (4.0, -4.95, 1.02),
+        (4.0, -0.75, 1.02)], 0.045, dark_metal)
+
+    # Communications / met mast with credible instruments and a small reflector.
+    mast_x, mast_y = 15.8, 4.2
+    beam("Comms mast | sectional mast",
+         (mast_x, mast_y, 0.98), (mast_x, mast_y, 7.4), 0.035, silver, 12)
+    for dx, dy in ((-0.55, -0.42), (0.55, -0.42), (0.0, 0.56)):
+        beam("Comms mast | guy support",
+             (mast_x + dx, mast_y + dy, 1.03),
+             (mast_x, mast_y, 4.6), 0.021, dark_metal, 8)
+    beam("Weather instruments | cross arm",
+         (mast_x - 0.52, mast_y, 6.6),
+         (mast_x + 0.52, mast_y, 6.6), 0.018, silver, 8)
+    for cup in range(3):
+        angle = cup * math.tau / 3
+        beam(f"Weather instruments | anemometer arm {cup+1}",
+             (mast_x, mast_y, 6.83),
+             (mast_x + 0.22 * math.cos(angle), mast_y + 0.22 * math.sin(angle), 6.83),
+             0.012, silver, 8)
+        sphere(f"Weather instruments | cup {cup+1}",
+               (mast_x + 0.22 * math.cos(angle), mast_y + 0.22 * math.sin(angle), 6.83),
+               (0.055, 0.055, 0.045), ivory, 10, 6)
+    box("Weather instruments | radiation shield",
+        (mast_x - 0.42, mast_y, 5.85), (0.21, 0.22, 0.32), white, 0.025)
+    sphere("Communications | small point-to-point dish",
+           (mast_x + 0.48, mast_y, 5.18), (0.49, 0.10, 0.43), white, 24, 16)
+    beam("Communications | dish feed",
+         (mast_x + 0.32, mast_y - 0.04, 5.18),
+         (mast_x + 0.72, mast_y - 0.04, 5.18), 0.018, graphite, 8)
+
+    # Sparse Caatinga vegetation and weathered rock at the compound perimeter.
+    xeric = material("Xeric drought tolerant plant", (0.18, 0.25, 0.14), 0.0, 0.93)
+    stone = material("Weathered local rock", (0.22, 0.16, 0.12), 0.0, 0.96)
+    for i, (xx, yy) in enumerate(((-17.0,-9.8),(-15.2,-5.4),(-16.8,8.8),
+                                  (-12.4,10.6),(-7.3,10.7),(-1.2,10.4),
+                                  (4.0,10.8),(9.5,9.8),(15.6,9.4),
+                                  (17.7,1.4),(16.0,-5.8),(13.4,-10.5),
+                                  (-9.4,-10.8),(0.2,-11.4))):
+        h = random.uniform(0.55, 1.25)
+        cylinder(f"Caatinga | xeric stem {i+1}", (xx, yy, 0.97 + h/2),
+                 0.10, h, xeric, vertices=10, bevel=0.025)
+        for arm in (-1, 1):
+            beam(f"Caatinga | branch {i+1}-{arm}",
+                 (xx, yy, 0.97 + h*0.58),
+                 (xx + arm*0.30, yy + random.uniform(-0.12,0.12), 0.97+h*0.74),
+                 0.065, xeric, 8)
+        if i % 2 == 0:
+            sphere(f"Local stone | {i+1}",
+                   (xx + 0.62, yy + 0.20, 1.10),
+                   (0.42, 0.31, 0.21), stone, 12, 8)
+
+    # No static prop vehicle or crew figures: the scene composes a real,
+    # driveable articulated LunCoSim rover and its own camera at USD level.
+
+
+
 def point_camera(camera, target):
     direction = Vector(target) - camera.location
     camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
@@ -957,7 +1377,7 @@ def export_glb():
 def main():
     for directory in (ASSET.parent, BLEND.parent, RENDER.parent):
         directory.mkdir(parents=True, exist_ok=True)
-    create_site()
+    create_realistic_site()
     studio_setup()
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
     export_glb()

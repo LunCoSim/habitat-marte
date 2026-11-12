@@ -5,8 +5,15 @@
     metersPerUnit = 1.0
 )
 
-def Xform "World"
+def Xform "World" (
+    prepend apiSchemas = ["LunCoEpochAPI"]
+)
 {
+    custom double lunco:anchor:lat = -5.76
+    custom double lunco:anchor:lon = -35.998
+    custom double lunco:anchor:height = 167.0
+    custom int lunco:anchor:body = 399
+    double lunco:time:epochJd = 2461357.1
     def Xform "HabitatMarte"
     {
         def Cube "Visual" (
@@ -14,5 +21,359 @@ def Xform "World"
         )
         {
         }
+        def Xform "FieldRover" (
+            prepend references = @lunco://vessels/rovers/variants/rover_solar.usda@</RoverSolar>
+        )
+        {
+            custom double3 xformOp:translate = (2.6, 2.06, -7.0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            over "FrontCamera"
+            {
+                float focalLength = 18.0
+                float horizontalAperture = 36.0
+                float verticalAperture = 20.25
+            }
+            over "SolarPanel"
+            {
+                double parameters:area = 1.2
+                double parameters:efficiency = 0.1584
+                custom double inputs:cell_temperature_k = 318.15
+                over "PanelFrame"
+                {
+                    double3 xformOp:scale = (1.35, 0.02, 1.05)
+                }
+                over "PanelSurface"
+                {
+                    double3 xformOp:scale = (1.25, 0.003, 0.95)
+                }
+            }
+        }
+        def Xform "SiteEnvironment" (
+            prepend references = @lunco://components/environment/probe.usda@</EnvironmentProbe>
+        )
+        {
+            custom double3 xformOp:translate = (12.0, 1.1, -8.4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def Xform "LifeSupportModel" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @twin://Habitat%20Marte/models/Habitat/package.mo@
+            custom string ui:displayName = "Habitat ECLSS and power"
+            custom double inputs:ambient_temperature_k = 298.15
+            custom double inputs:external_water_makeup_kg_day = 0.0
+            custom double inputs:direct_irradiance_w_m2
+            double inputs:direct_irradiance_w_m2.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_irradiance_w_m2>
+            custom double inputs:sun_visibility
+            double inputs:sun_visibility.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_visibility>
+            custom double inputs:sun_mount_x
+            double inputs:sun_mount_x.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_x>
+            custom double inputs:sun_mount_y
+            double inputs:sun_mount_y.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_y>
+            custom double inputs:sun_mount_z
+            double inputs:sun_mount_z.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_z>
+            custom double inputs:site_atmospheric_transmission = 0.72
+            custom double outputs:surface_irradiance_w_m2 = 0.0
+            def Scope "CabinOxygen" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Cabin oxygen partial pressure"
+                string lunco:telemetry:port = "cabin_po2_mmhg"
+                string lunco:telemetry:name = "life_support.cabin_po2_mmhg"
+                string lunco:telemetry:unit = "mmHg"
+                string lunco:telemetry:description = "Oxygen partial pressure in the well-mixed cabin gas inventory."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "CabinCarbonDioxide" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Cabin carbon dioxide partial pressure"
+                string lunco:telemetry:port = "cabin_pco2_mmhg"
+                string lunco:telemetry:name = "life_support.cabin_pco2_mmhg"
+                string lunco:telemetry:unit = "mmHg"
+                string lunco:telemetry:description = "Instantaneous CO2 partial pressure; compare the trend with the one-hour design limit."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "CabinHumidity" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Cabin relative humidity"
+                string lunco:telemetry:port = "cabin_relative_humidity_percent"
+                string lunco:telemetry:name = "life_support.cabin_relative_humidity_percent"
+                string lunco:telemetry:unit = "%"
+                string lunco:telemetry:description = "Reduced cabin water-vapour inventory relative to its temperature-adjusted saturation mass."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "CabinTemperature" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Cabin temperature"
+                string lunco:telemetry:port = "cabin_temperature_c"
+                string lunco:telemetry:name = "life_support.cabin_temperature_c"
+                string lunco:telemetry:unit = "degC"
+                string lunco:telemetry:description = "Well-mixed cabin thermal state from envelope, crew metabolic heat, and available thermal control."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "OxygenGeneration" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Oxygen generation"
+                string lunco:telemetry:port = "oxygen_generation_kg_day"
+                string lunco:telemetry:name = "life_support.oxygen_generation_kg_day"
+                string lunco:telemetry:unit = "kg/day"
+                string lunco:telemetry:description = "Combined electrolysis and greenhouse oxygen supply to the cabin inventory."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "CarbonDioxideRemoval" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Carbon dioxide removed"
+                string lunco:telemetry:port = "co2_scrubbed_kg_day"
+                string lunco:telemetry:name = "life_support.co2_scrubbed_kg_day"
+                string lunco:telemetry:unit = "kg/day"
+                string lunco:telemetry:description = "CO2 removed by the powered scrubber; greenhouse exchange is reported in the Modelica source."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "CarbonDioxideLimit" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "CO2 limit flag"
+                string lunco:telemetry:port = "co2_limit_exceeded"
+                string lunco:telemetry:name = "life_support.co2_limit_exceeded"
+                string lunco:telemetry:unit = "1"
+                string lunco:telemetry:description = "Instantaneous indicator above the 3 mmHg study threshold; not a one-hour average."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "WaterInventory" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Potable water inventory"
+                string lunco:telemetry:port = "water_inventory_kg"
+                string lunco:telemetry:name = "life_support.water_inventory_kg"
+                string lunco:telemetry:unit = "kg"
+                string lunco:telemetry:description = "Reduced potable-water tank inventory after crew use and modeled recovery streams."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "WaterMakeup" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Water makeup requirement"
+                string lunco:telemetry:port = "water_makeup_required_kg_day"
+                string lunco:telemetry:name = "life_support.water_makeup_required_kg_day"
+                string lunco:telemetry:unit = "kg/day"
+                string lunco:telemetry:description = "External water makeup needed to close the current inventory balance."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "GreenhouseProduce" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Fresh crop output"
+                string lunco:telemetry:port = "greenhouse_fresh_produce_kg_day"
+                string lunco:telemetry:name = "life_support.greenhouse_fresh_produce_kg_day"
+                string lunco:telemetry:unit = "kg/day"
+                string lunco:telemetry:description = "Supplemental fresh produce from the reduced greenhouse biomass and harvest model."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "FoodResupply" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Food solids resupply"
+                string lunco:telemetry:port = "food_solids_resupply_kg_day"
+                string lunco:telemetry:name = "life_support.food_solids_resupply_kg_day"
+                string lunco:telemetry:unit = "kg/day"
+                string lunco:telemetry:description = "Nominal dry-food-solids supply need; greenhouse output does not close the full diet."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "SolarArrayPower" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Site solar array output"
+                string lunco:telemetry:port = "solar_array_power_w"
+                string lunco:telemetry:name = "power.site_solar_array_w"
+                string lunco:telemetry:unit = "W"
+                string lunco:telemetry:description = "Fixed-array electrical output after solar incidence, visibility, and temperature derating."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "SolarIncidence" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Solar incidence cosine"
+                string lunco:telemetry:port = "solar_incidence_cosine"
+                string lunco:telemetry:name = "power.site_solar_incidence_cosine"
+                string lunco:telemetry:unit = "1"
+                string lunco:telemetry:description = "Clamped cosine between the authored fixed-array normal and the environment-probe Sun direction."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "ElectricalLoad" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Habitat electrical load"
+                string lunco:telemetry:port = "habitat_electrical_load_w"
+                string lunco:telemetry:name = "power.habitat_electrical_load_w"
+                string lunco:telemetry:unit = "W"
+                string lunco:telemetry:description = "Requested base, electrolysis, scrubber, water-treatment, and thermal electric demand."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "BatteryStateOfCharge" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Habitat battery state of charge"
+                string lunco:telemetry:port = "battery_state_of_charge"
+                string lunco:telemetry:name = "power.habitat_battery_soc"
+                string lunco:telemetry:unit = "1"
+                string lunco:telemetry:description = "Normalized energy in the reduced 24 kWh station battery model."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "UnservedLoad" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Unserved electrical load"
+                string lunco:telemetry:port = "unserved_electrical_load_w"
+                string lunco:telemetry:name = "power.habitat_unserved_load_w"
+                string lunco:telemetry:unit = "W"
+                string lunco:telemetry:description = "Requested habitat demand that the solar array and battery cannot supply."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "LifeSupportPowerService" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Life-support service fraction"
+                string lunco:telemetry:port = "power_service_fraction"
+                string lunco:telemetry:name = "life_support.power_service_fraction"
+                string lunco:telemetry:unit = "1"
+                string lunco:telemetry:description = "Fraction of powered life-support processes available during a station power deficit."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "ThermalPower" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Thermal control electric demand"
+                string lunco:telemetry:port = "thermal_control_power_w"
+                string lunco:telemetry:name = "life_support.thermal_control_power_w"
+                string lunco:telemetry:unit = "W"
+                string lunco:telemetry:description = "Electric heating or cooling demand for the reduced cabin thermal model."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+            def Scope "SurfaceSolarIrradiance" (
+                prepend apiSchemas = ["LunCoTelemetryAPI"]
+            )
+            {
+                bool lunco:telemetry = true
+                custom string ui:displayName = "Surface direct irradiance"
+                string lunco:telemetry:port = "surface_irradiance_w_m2"
+                string lunco:telemetry:name = "power.surface_direct_irradiance"
+                string lunco:telemetry:unit = "W/m2"
+                string lunco:telemetry:description = "Solar flux after the reduced 0.72 clear-sky atmospheric transmission factor, before local panel incidence and horizon visibility."
+                rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
+            }
+        }
+    }
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0.0, -1.0, 0.0)
+        float physics:gravityMagnitude = 9.8100004196167
+    }
+    def DistantLight "Sun" (
+        prepend references = @lunco://lighting/sun.usda@</Sun>
+    )
+    {
+    }
+    def Xform "SolarSystem" (
+        prepend references = @lunco://celestial/solar_system.usda@</SolarSystem>
+    )
+    {
+    }
+    def Scope "PhysicsMaterials"
+    {
+        def Material "SiteSoil" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:staticFriction = 0.8199999928474426
+            float physics:dynamicFriction = 0.699999988079071
+        }
+    }
+    def Plane "Ground" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "LunCoTerrainAPI"]
+    )
+    {
+        uniform token lunco:terrain:surfaceRole = "flat-site"
+        uniform token axis = "Y"
+        double width = 1.0
+        double length = 1.0
+        bool physics:collisionEnabled = true
+        token visibility = "invisible"
+        custom double3 xformOp:translate = (0.0, 0.96, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom double3 xformOp:scale = (20.0, 1.0, 20.0)
+        custom rel material:binding:physics = </World/PhysicsMaterials/SiteSoil>
+    }
+    def Camera "Avatar" (
+        prepend apiSchemas = ["LunCoCameraAPI", "LunCoAvatarAPI"]
+    )
+    {
+        uniform bool lunco:avatar = true
+        double3 lunco:cameraLookAt = (0.0, 2.0, 0.0)
+        float focalLength = 20.0
+        float horizontalAperture = 36.0
+        float verticalAperture = 20.25
+        float2 clippingRange = (0.10000000149011612, 2500.0)
+        custom double3 xformOp:translate = (36.0, 23.0, 34.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        def Xform "Controls" (
+            prepend references = @lunco://vessels/control_profiles.usda@</AvatarControls>
+        )
+        {
+        }
+    }
+    def Camera "SiteOverview" (
+        prepend apiSchemas = ["LunCoCameraAPI"]
+    )
+    {
+        double3 lunco:cameraLookAt = (0.0, 2.0, 0.0)
+        float focalLength = 20.0
+        float horizontalAperture = 36.0
+        float verticalAperture = 20.25
+        float2 clippingRange = (0.10000000149011612, 2500.0)
+        custom double3 xformOp:translate = (32.0, 19.0, -39.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
     }
 }

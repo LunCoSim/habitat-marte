@@ -1,34 +1,74 @@
 # Habitat Marte
 
-An interactive, metre-scale visual study of Brazil's Habitat Marte analog
-research station, prepared as a LunCoSim Twin.
+A metre-scale LunCoSim engineering study of Brazil's Habitat Marte analog
+research station in the Caatinga of Rio Grande do Norte. The site model is
+informed by public photographs and descriptions; the rover, field PV system,
+and life-support plant are proposed study equipment, not claims about hardware
+currently installed at Habitat Marte.
 
-Open this folder in LunCoSim with **Open Twin**. It opens in the USD Editor,
-with the scene preview framed on the complete station site model: research and
-crew modules, the BioHabitat greenhouse, aquaponics beds, solar panels,
-rainwater storage, a communications mast, a small field rover, and the
-semi-arid landscape around the compound.
+![Habitat Marte study site](renders/luncosim-editor-preview.png)
 
-![Habitat Marte displayed in the LunCoSim USD Editor](renders/luncosim-editor-preview.png)
+Open this folder in LunCoSim with Open Twin. The USD scene composes a driveable
+six-wheel rover, time-dependent Sun and ground, an 84° horizontal site overview
+and 90° front rover camera, plus a connected life-support / power model.
 
-The site and building dimensions are illustrative estimates from public
-photographs and descriptions, not a survey or construction drawing. The model
-uses real-world metre units for easy navigation; fine geometry and labels are
-visual only.
+## Included systems
+
+- A restrained field-site layout with three linked insulated modules, a
+  greenhouse and aquaponics benches, utilities, water vessels, weather and
+  communications mast, and a fixed 12-module PV field.
+- A visible ECLSS service skid with air-revitalization cabinets, oxygen/process
+  gas receivers, potable- and grey-water vessels, service manifolds, and a
+  radiator rack tied conceptually to the habitat model.
+- A reusable articulated rocker-bogie rover with a battery bus, sunlight
+  tracker, working photovoltaic component, and rover cameras.
+- A Modelica life-support model with cabin oxygen and carbon-dioxide balances,
+  CO₂ removal, greenhouse gas exchange and crop stock, humidity and condensate
+  recovery, water inventory and makeup demand, cabin thermal control, PV power,
+  battery energy, atmospheric derating, and unmet-load outputs.
+- The station model converts the Sun probe's extra-atmospheric irradiance to a
+  clear-sky surface value before calculating greenhouse light and array power.
+  The rover keeps its own local Sun probe, 1.2 m² photovoltaic panel, and
+  battery bus; its effective field efficiency includes the same clear-sky
+  derating assumption.
+- Habitat outputs, including crew atmosphere, water, surface irradiance, solar
+  power, and battery state, are available as model telemetry. The source is
+  `models/Habitat/package.mo`.
+
+The station description is based on online images and documented activities:
+greenhouse crop research, aquaponics, water reuse, and sustainable energy.
+[CAPES / Brazilian Ministry of Education](https://www.gov.br/capes/pt-br/assuntos/noticias/habitat-marte-uma-estacao-de-pesquisa-sobre-o-planeta-vermelho-no-sertao)
+describes the site and research context. Public photos do not establish
+surveyed building dimensions, installed solar capacity, or a Habitat Marte
+rover. The geometry and proposed equipment are labelled as study assumptions
+in [the design basis](engineering/design-basis.md).
+
+## Model limits
+
+This is a conceptual systems study. The crew count, cabin volume, water and
+power equipment sizing, greenhouse rates, fixed-array efficiency, and battery
+capacity are explicit assumptions, not flight hardware specifications. Solar
+transmission is a constant clear-sky study factor, not a local weather or cloud
+model. The reduced atmosphere model tracks oxygen and carbon dioxide partial
+pressures; it does not simulate diluent-gas inventory, total-pressure control,
+trace contaminants, fire response, microbiology, or detailed crew physiology.
+Crop output is supplemental fresh produce, not a complete diet. Numerical
+results support the equations at the stated inputs; they do not certify a safe
+or flight-ready life-support system.
 
 ## Files
 
-- `scenes/habitat_marte.usda` — LunCoSim scene wrapper and GLB visual payload.
-- `assets/habitat_marte.glb` — portable model used by the scene.
-- `source/habitat_marte.blend` — editable Blender source.
-- `source/build_habitat_marte.py` — repeatable model builder and GLB exporter.
-- `references.md` — source facts and online image references.
+- scenes/habitat_marte.usda — editable LunCoSim scene composition.
+- assets/habitat_marte.glb — site geometry and materials.
+- source/habitat_marte.blend — editable Blender source.
+- source/build_habitat_marte.py — repeatable visual builder.
+- models/Habitat/package.mo — Modelica crew, atmosphere, water, crop, thermal,
+  PV and battery model.
+- results/ — current one-day nominal and site-power-loss Modelica traces.
+- engineering/design-basis.md — ConOps, sources, assumptions, outputs and
+  current fidelity limits.
+- references.md — source and image references.
 
 ## Rebuild the visual asset
 
-```sh
-blender --background --python source/build_habitat_marte.py
-```
-
-The script writes the GLB to `assets/habitat_marte.glb` and saves the Blender
-source alongside it.
+    blender --background --python source/build_habitat_marte.py
