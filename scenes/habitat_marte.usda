@@ -1,0 +1,18 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+)
+
+def Xform "World"
+{
+    def Xform "HabitatMarte"
+    {
+        def Cube "Visual" (
+            payload = @../assets/habitat_marte.glb@
+        )
+        {
+        }
+    }
+}

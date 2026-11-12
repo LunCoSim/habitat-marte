@@ -1,0 +1,8 @@
+name = "Habitat Marte"
+version = "0.1.0"
+description = "Visual study of the Habitat Marte analog station at Caiçara do Rio do Vento, Brazil."
+default_perspective = "editor"
+
+[usd]
+default_scene = "scenes/habitat_marte.usda"
+scenes = ["scenes/habitat_marte.usda"]

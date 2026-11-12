@@ -1,0 +1,10 @@
+# Blender recovery copies and transient build output
+*.blend1
+*.blend2
+*.tmp
+*.log
+
+# Local editor and simulator state
+.codex/
+.agents/
+.aws/
