@@ -53,8 +53,10 @@ Grande do Norte](https://canindesoares.com/habitat-marte-um-espaco-de-possibilid
   `space-school-twin/sim/rovers/school_skid_rover.usda` into
   `assets/rovers/school_skid_rover.usda`. The scene selects its four-wheel
   skid-steer drivetrain, battery, solar generation, and basic motor thermal
-  model. This is a mission-study rover asset, not a documented Habitat Marte
-  vehicle or a claim about equipment installed at the analog station.
+  model. The seven required `School*.mo` component sources are copied into
+  `models/` so the rover compiles within this Twin. This is a mission-study
+  rover asset, not a documented Habitat Marte vehicle or a claim about
+  equipment installed at the analog station.
 
 The station's detailed equipment sizing, site arrangement, installed PV power,
 and vehicle are not established by the sources above. Added engineering

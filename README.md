@@ -8,20 +8,21 @@ currently installed at Habitat Marte.
 
 ![Habitat Marte study site](renders/luncosim-editor-preview.png)
 
-Open this folder in LunCoSim with Open Twin. The USD scene composes a driveable
-six-wheel rover, time-dependent Sun and ground, an 84° horizontal site overview
-and 90° front rover camera, plus a connected life-support / power model.
+Open this folder in LunCoSim with Open Twin. The USD scene composes the copied
+four-wheel Summer Space School skid rover, a fixed solar source over red site
+terrain, an 84° horizontal site overview and 90° front rover camera, plus
+connected life-support and power models.
 
 ## Included systems
 
 - A restrained field-site layout with three linked insulated modules, a
-  greenhouse and aquaponics benches, utilities, water vessels, weather and
-  communications mast, and a fixed 12-module PV field.
+  fully glazed greenhouse and aquaponics benches, utilities, water vessels,
+  weather and communications mast, and a fixed 12-module PV field.
 - A visible ECLSS service skid with air-revitalization cabinets, oxygen/process
   gas receivers, potable- and grey-water vessels, service manifolds, and a
   radiator rack tied conceptually to the habitat model.
-- A reusable articulated rocker-bogie rover with a battery bus, sunlight
-  tracker, working photovoltaic component, and rover cameras.
+- The Summer Space School four-wheel skid-steer rover with a battery bus,
+  sunlight tracker, working photovoltaic component, and rover cameras.
 - A Modelica life-support model with cabin oxygen and carbon-dioxide balances,
   CO₂ removal, greenhouse gas exchange and crop stock, humidity and condensate
   recovery, water inventory and makeup demand, cabin thermal control, PV power,
@@ -34,6 +35,8 @@ and 90° front rover camera, plus a connected life-support / power model.
 - Habitat outputs, including crew atmosphere, water, surface irradiance, solar
   power, and battery state, are available as model telemetry. The source is
   `models/Habitat/package.mo`.
+- A soft Caatinga daylight environment shows through the greenhouse glazing
+  and provides diffuse sky fill while the authored Sun keeps its hard shadows.
 
 The station description is based on online images and documented activities:
 greenhouse crop research, aquaponics, water reuse, and sustainable energy.
@@ -60,10 +63,12 @@ or flight-ready life-support system.
 
 - scenes/habitat_marte.usda — editable LunCoSim scene composition.
 - assets/habitat_marte.glb — site geometry and materials.
+- assets/environment/caatinga_day_sky.png — equirectangular sky and diffuse fill.
 - source/habitat_marte.blend — editable Blender source.
 - source/build_habitat_marte.py — repeatable visual builder.
 - models/Habitat/package.mo — Modelica crew, atmosphere, water, crop, thermal,
   PV and battery model.
+- models/School*.mo — copied Modelica components used by the school rover.
 - results/ — current one-day nominal and site-power-loss Modelica traces.
 - engineering/design-basis.md — ConOps, sources, assumptions, outputs and
   current fidelity limits.

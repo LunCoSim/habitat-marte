@@ -983,7 +983,10 @@ def greenhouse_field(center, ground=0.96):
             b = a + 1
             d = (station + 1) * (cross_steps + 1) + cross
             c = d + 1
-            shell_faces.append((a, b, c, d))
+            # Reverse the sweep order so the shell normals face outward. The
+            # original winding pointed into the crop bay; renderers that cull
+            # back faces then dropped the glazing in exterior views.
+            shell_faces.append((d, c, b, a))
     shell_mesh = bpy.data.meshes.new("Continuous arched polycarbonate shell")
     shell_mesh.from_pydata(shell_verts, [], shell_faces)
     shell_mesh.update()
@@ -992,6 +995,64 @@ def greenhouse_field(center, ground=0.96):
     put_material(shell, greenhouse_glass)
     for face in shell_mesh.polygons:
         face.use_smooth = True
+
+    # Close the low side gaps below the arch spring line. The sheets overlap
+    # the concrete curb and meet the longitudinal shell edges for a sealed
+    # envelope rather than an open-bottom canopy.
+    side_x = arch_w - 0.035
+    for side, label in ((-1, "west"), (1, "east")):
+        outer_x = x + side * (side_x + 0.006)
+        side_mesh = bpy.data.meshes.new(f"Greenhouse {label} sill glazing")
+        side_vertices = [
+            (outer_x, y - length / 2, z0 + 0.025),
+            (outer_x, y + length / 2, z0 + 0.025),
+            (outer_x, y + length / 2, z0 + 0.27),
+            (outer_x, y - length / 2, z0 + 0.27),
+        ]
+        side_face = (0, 1, 2, 3) if side > 0 else (3, 2, 1, 0)
+        side_mesh.from_pydata(side_vertices, [], [side_face])
+        side_mesh.update()
+        side_panel = bpy.data.objects.new(
+            f"Greenhouse | sealed {label} lower glazing", side_mesh)
+        bpy.context.collection.objects.link(side_panel)
+        put_material(side_panel, greenhouse_glass)
+
+    # Transparent end walls close the rear and the arch above/around the
+    # glazed double entry. The door leaves sit just outside the front panel,
+    # forming a closed, double-glazed pressure transition.
+    for end_y, label in ((y - length / 2 - 0.012, "front"),
+                         (y + length / 2 + 0.012, "rear")):
+        profile = [
+            (x + side_x, end_y, z0 + 0.025),
+            (x + side_x, end_y, z0 + 0.27),
+        ]
+        profile.extend(
+            (x + side_x * math.cos(math.pi * i / cross_steps),
+             end_y,
+             z0 + 0.27 + (arch_h - 0.015) * math.sin(math.pi * i / cross_steps))
+            for i in range(1, cross_steps)
+        )
+        profile.extend([
+            (x - side_x, end_y, z0 + 0.27),
+            (x - side_x, end_y, z0 + 0.025),
+        ])
+        center = (x, end_y, z0 + 1.47)
+        end_vertices = profile + [center]
+        center_index = len(profile)
+        end_faces = [
+            (center_index, i, (i + 1) % len(profile))
+            for i in range(len(profile))
+        ]
+        if label == "rear":
+            end_faces = [tuple(reversed(face)) for face in end_faces]
+        end_mesh = bpy.data.meshes.new(f"Greenhouse {label} end glazing")
+        end_mesh.from_pydata(end_vertices, [], end_faces)
+        end_mesh.update()
+        end_panel = bpy.data.objects.new(
+            f"Greenhouse | sealed {label} end glazing", end_mesh)
+        bpy.context.collection.objects.link(end_panel)
+        put_material(end_panel, greenhouse_glass)
+
     front = y - length / 2 - 0.025
     for xx in (x - 0.53, x + 0.53):
         box("Greenhouse | entrance jamb", (xx, front, z0 + 1.23),
@@ -1165,9 +1226,9 @@ def create_realistic_site():
     glass_blue = material("Neutral insulated glazing", (0.18, 0.24, 0.27), 0.24, 0.20, 0.78)
     deep_glass = material("Water sight glass", (0.075, 0.18, 0.19), 0.15, 0.22, 0.92)
     greenhouse_glass = material("Clear low-iron greenhouse polycarbonate",
-                                (0.76, 0.86, 0.82), 0.0, 0.12, 0.055)
+                                (0.72, 0.86, 0.88), 0.0, 0.12, 0.10)
     greenhouse_door_glass = material("Clear greenhouse entry glazing",
-                                     (0.82, 0.90, 0.88), 0.0, 0.10, 0.045)
+                                     (0.72, 0.84, 0.86), 0.0, 0.14, 0.12)
     solar_blue = material("PV silicon laminate", (0.015, 0.028, 0.055), 0.58, 0.23)
     solar_grid = material("PV busbars", (0.42, 0.47, 0.51), 0.78, 0.28)
     tire = material("Rubber", (0.035, 0.038, 0.036), 0.0, 0.92)

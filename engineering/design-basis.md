@@ -37,9 +37,9 @@ The Modelica array uses a rounded 24 m² effective area and 22% reference
 efficiency. The clear-sky atmospheric transmission input is 0.72, reducing the
 1361 W/m² extra-atmospheric reference to 979.92 W/m² before visibility and
 incidence. This single factor is a site-study assumption, not a measured
-Habitat Marte weather value. The rover is an independent, reusable LunCoSim
-rocker-bogie assembly with a 1.2 m² solar panel, battery bus, and solar
-tracker. Its 15.84% effective panel efficiency combines a 22% module
+Habitat Marte weather value. The rover is the copied Summer Space School
+four-wheel skid-steer assembly with a 1.2 m² solar panel, battery bus, and
+solar tracker. Its 15.84% effective panel efficiency combines a 22% module
 assumption with the 0.72 clear-sky factor; cell temperature is held at
 318.15 K in the rover component. The rover and its ratings are proposed study
 equipment and do not stand in for documented Habitat Marte equipment.
