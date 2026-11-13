@@ -6,14 +6,10 @@
 )
 
 def Xform "World" (
-    prepend apiSchemas = ["LunCoEpochAPI", "LunCoAnchorAPI"]
+    prepend apiSchemas = ["LunCoEpochAPI"]
 )
 {
     double lunco:time:epochJd = 2461357.1
-    double lunco:anchor:lat = -5.76
-    double lunco:anchor:lon = -36.0
-    double lunco:anchor:height = 167.0
-    int lunco:anchor:body = 399
     def Xform "HabitatMarte"
     {
         def Cube "Visual" (
@@ -434,27 +430,13 @@ def Xform "World" (
             custom string ui:displayName = "Apron and site infrastructure"
         }
         def Xform "FieldRover" (
-            references = @../assets/rovers/school_skid_rover.usda@</SchoolSkidRover>
-            variants = { string "drivetrain" = "raycast"; string "generation" = "solar"; string "power" = "battery"; string "thermal" = "basic"; string "variation" = "authentic" }
+            references = @../assets/rovers/lunokhod2.usda@</Lunokhod2>
+            variants = { string "variation" = "authentic" }
         )
         {
-            custom double3 xformOp:translate = (2.2, 2.1, 8.0)
+            custom string ui:displayName = "Lunokhod II Field Rover"
+            custom double3 xformOp:translate = (-7.5, 1.8499, 9.0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
-            float physxRigidBody:linearDamping = 0.5
-            float physxRigidBody:angularDamping = 2.0
-            float physics:mass = 1000.0
-            point3f physics:centerOfMass = (0.0, 0.0, 0.0)
-            float3 physics:diagonalInertia = (1028.0, 1354.0, 341.0)
-            custom double inputs:irradiance = 589.0
-            double inputs:irradiance.connect = None
-            custom double inputs:sun_visibility = 1.0
-            double inputs:sun_visibility.connect = None
-            over "FrontCamera"
-            {
-                float focalLength = 16.0
-                float horizontalAperture = 36.0
-                float verticalAperture = 20.25
-            }
         }
     }
     def PhysicsScene "PhysicsScene"
@@ -484,7 +466,7 @@ def Xform "World" (
         token visibility = "invisible"
         custom double3 xformOp:translate = (0.0, 0.96, 0.0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        custom double3 xformOp:scale = (20.0, 1.0, 20.0)
+        custom double3 xformOp:scale = (40.0, 1.0, 40.0)
         custom rel material:binding:physics = </World/PhysicsMaterials/SiteSoil>
     }
     def Camera "Avatar" (
