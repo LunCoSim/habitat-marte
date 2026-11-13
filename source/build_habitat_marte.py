@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSET = ROOT / "assets" / "habitat_marte.glb"
 BLEND = ROOT / "source" / "habitat_marte.blend"
 RENDER = ROOT / "renders" / "habitat_marte_blender_preview.png"
+PARTS = ROOT / "assets" / "habitat_parts"
 random.seed(20261112)
 
 
@@ -231,6 +232,10 @@ def terrain_surface(m):
             # Keep the central compound pad nearly level beneath buildings.
             flat = max(0.0, 1.0 - max(abs(x) / 15.2, abs(y) / 9.5))
             height = height * (1 - flat) + 0.96 * flat
+            # Keep the visual regolith just above the hidden flat-site collider.
+            # The renderer can otherwise expose the collider's blue material
+            # anywhere the rolling surface dips below its y=0.96 contact plane.
+            height = max(0.97, height)
             verts.append((x, y, height))
     for j in range(ny):
         for i in range(nx):
@@ -1282,8 +1287,8 @@ def create_realistic_site():
                    (xx + 0.62, yy + 0.20, 1.10),
                    (0.42, 0.31, 0.21), stone, 12, 8)
 
-    # No static prop vehicle or crew figures: the scene composes a real,
-    # driveable articulated LunCoSim rover and its own camera at USD level.
+    # No static prop vehicle or crew figures: the USD scene composes the
+    # Summer Space School four-wheel skid rover, its power systems, and camera.
 
 
 
@@ -1350,6 +1355,49 @@ def studio_setup():
                 area_.spaces.active.region_3d.view_rotation = camera.rotation_euler.to_quaternion()
 
 
+def selectable_part(obj):
+    """Return the reviewable top-level equipment group for a Blender object."""
+    name = obj.name.lower()
+    if name.startswith("caatinga ground") or name.startswith("caatinga |") or \
+            name.startswith("local stone") or name.startswith("basalt outcrop"):
+        return "terrain"
+    if name.startswith("crew habitat") or name.startswith("crew entry"):
+        return "crew_habitat"
+    if name.startswith("research laboratory"):
+        return "research_laboratory"
+    if name.startswith("operations module"):
+        return "operations_module"
+    if name.startswith("greenhouse |") or name.startswith("crop bench"):
+        return "greenhouse"
+    if name.startswith("eclss |") or name.startswith("water train |") or \
+            name.startswith("thermal control |"):
+        return "life_support_plant"
+    if name.startswith("solar field |") or name.startswith("pv system |"):
+        return "solar_array"
+    if name.startswith("comms mast |") or name.startswith("weather instruments |") or \
+            name.startswith("communications |"):
+        return "communications"
+    return "site_infrastructure"
+
+
+def create_selectable_part_collections():
+    """Give major site systems stable, selectable asset boundaries."""
+    groups = {}
+    for obj in list(bpy.context.scene.objects):
+        if obj.type not in {"MESH", "CURVE", "FONT"}:
+            continue
+        key = selectable_part(obj)
+        collection = groups.get(key)
+        if collection is None:
+            collection = bpy.data.collections.new(f"HabitatMarte_{key}")
+            bpy.context.scene.collection.children.link(collection)
+            groups[key] = collection
+        for old in list(obj.users_collection):
+            old.objects.unlink(obj)
+        collection.objects.link(obj)
+    return groups
+
+
 def export_glb():
     bpy.ops.object.select_all(action="DESELECT")
     for obj in bpy.context.scene.objects:
@@ -1371,11 +1419,34 @@ def export_glb():
         export_image_format="AUTO",
         use_selection=True,
     )
+    groups = create_selectable_part_collections()
+    PARTS.mkdir(parents=True, exist_ok=True)
+    for key, collection in sorted(groups.items()):
+        objects = [obj for obj in collection.objects if obj.type == "MESH"]
+        if not objects:
+            continue
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in objects:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active = objects[0]
+        bpy.ops.export_scene.gltf(
+            filepath=str(PARTS / f"{key}.glb"),
+            export_format="GLB",
+            export_yup=True,
+            export_apply=True,
+            export_cameras=False,
+            export_lights=False,
+            export_animations=False,
+            export_materials="EXPORT",
+            export_image_format="AUTO",
+            use_selection=True,
+        )
+        print(f"Selectable site part: {key} ({len(objects)} meshes)")
     bpy.ops.object.select_all(action="DESELECT")
 
 
 def main():
-    for directory in (ASSET.parent, BLEND.parent, RENDER.parent):
+    for directory in (ASSET.parent, PARTS, BLEND.parent, RENDER.parent):
         directory.mkdir(parents=True, exist_ok=True)
     create_realistic_site()
     studio_setup()

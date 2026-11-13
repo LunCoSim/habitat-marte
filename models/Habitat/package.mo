@@ -57,13 +57,20 @@ package Habitat
     input Real sun_mount_z = 0.0;
     input Real ambient_temperature_k = 298.15;
     input Real external_water_makeup_kg_day = 0.0;
+    input Real water_inventory_from_model_kg = 1200.0;
+    input Real solar_array_power_from_model_w = 0.0;
+    input Real surface_irradiance_from_model_w_m2 = 0.0;
+    input Real solar_incidence_from_model = 0.0;
+    input Real greenhouse_light_fraction_from_model = 0.0;
+    input Real greenhouse_co2_uptake_from_model_kg_s = 0.0;
+    input Real greenhouse_oxygen_from_model_kg_s = 0.0;
+    input Real greenhouse_water_from_model_kg_s = 0.0;
+    input Real greenhouse_produce_from_model_kg_day = 0.0;
 
     Real oxygen_mass_kg(start=30.6, fixed=true, min=0.0);
     Real carbon_dioxide_mass_kg(start=0.50, fixed=true, min=0.0);
     Real cabin_water_vapour_kg(start=1.17, fixed=true, min=0.0);
     Real cabin_temperature_k(start=295.15, fixed=true, min=250.0);
-    Real potable_water_inventory_kg(start=1200.0, fixed=true, min=0.0);
-    Real crop_biomass_kg(start=20.0, fixed=true, min=0.0);
     Real battery_energy_kwh(start=battery_initial_energy_kwh, fixed=true, min=0.0);
 
     output Real cabin_po2_mmhg;
@@ -88,6 +95,7 @@ package Habitat
     output Real power_service_fraction;
     output Real thermal_control_power_w;
     output Real cabin_thermal_status;
+    output Real water_net_rate_kg_s;
 
     Real crew_oxygen_demand_kg_s;
     Real crew_co2_generation_kg_s;
@@ -108,15 +116,10 @@ package Habitat
     Real greenhouse_transpiration_kg_s;
     Real cabin_condensate_kg_s;
     Real condensate_water_recovery_kg_s;
-    Real water_net_rate_kg_s;
-    Real crop_growth_kg_s;
-    Real crop_harvest_kg_s;
     Real crew_food_solids_demand_kg_day;
     Real battery_bus_power_w;
     Real battery_energy_rate_kwh_s;
     Real available_pv_w;
-    Real sun_direction_norm;
-    Real array_alignment;
     Real array_incidence;
     Real thermal_control_w;
     Real thermal_control_request_w;
@@ -150,15 +153,15 @@ package Habitat
       * max(0.5, min(1.5, cabin_temperature_k / cabin_temperature_setpoint_k));
     cabin_temperature_c = cabin_temperature_k - 273.15;
 
-    site_surface_irradiance_w_m2 = direct_irradiance_w_m2 * site_atmospheric_transmission;
-    surface_irradiance_w_m2 = site_surface_irradiance_w_m2;
+    site_surface_irradiance_w_m2 = surface_irradiance_from_model_w_m2;
+    surface_irradiance_w_m2 = surface_irradiance_from_model_w_m2;
     crew_oxygen_demand_kg_s = crew * oxygen_use_kg_person_day / 86400.0;
     crew_co2_generation_kg_s = crew * carbon_dioxide_generation_kg_person_day / 86400.0;
-    greenhouse_light_fraction = min(1.0, max(0.0,
-      site_surface_irradiance_w_m2 * sun_visibility * greenhouse_light_transmission / 500.0));
-    greenhouse_co2_uptake_kg_s = min(greenhouse_co2_capacity_kg_day / 86400.0
-      * greenhouse_light_fraction, max(0.0, carbon_dioxide_mass_kg * 1.0e-5));
-    greenhouse_oxygen_generation_kg_s = greenhouse_co2_uptake_kg_s * 32.0 / 44.0;
+    greenhouse_light_fraction = greenhouse_light_fraction_from_model;
+    greenhouse_co2_uptake_kg_s = greenhouse_co2_uptake_from_model_kg_s;
+    greenhouse_oxygen_generation_kg_s = greenhouse_oxygen_from_model_kg_s;
+    greenhouse_water_use_kg_s = greenhouse_water_from_model_kg_s;
+    greenhouse_fresh_produce_kg_day = greenhouse_produce_from_model_kg_day;
     co2_scrubber_removal_kg_s = energy_service_fraction
       * min(scrubber_capacity_kg_day / 86400.0,
         max(0.0, (cabin_pco2_mmhg - carbon_dioxide_control_mmhg)
@@ -181,7 +184,6 @@ package Habitat
     greywater_recovery_kg_s = energy_service_fraction
       * greywater_recovery_fraction
       * max(0.0, crew_water_demand_kg_s - crew_water_vapour_kg_s);
-    greenhouse_water_use_kg_s = crop_water_use_kg_day / 86400.0 * greenhouse_light_fraction;
     greenhouse_transpiration_kg_s = 0.70 * greenhouse_water_use_kg_s;
     condensate_water_recovery_kg_s = energy_service_fraction
       * condensate_recovery_fraction * cabin_condensate_kg_s;
@@ -192,26 +194,11 @@ package Habitat
       + greywater_recovery_kg_s + condensate_water_recovery_kg_s
       + sabatier_water_recovery_kg_s - crew_water_demand_kg_s
       - greenhouse_water_use_kg_s - water_electrolysis_use_kg_s;
-    der(potable_water_inventory_kg) = if potable_water_inventory_kg <= 0.0
-      then max(0.0, water_net_rate_kg_s) else water_net_rate_kg_s;
-
-    crop_growth_kg_s = 0.80 / 86400.0 * greenhouse_light_fraction
-      * max(0.0, 1.0 - crop_biomass_kg / crop_biomass_capacity_kg);
-    crop_harvest_kg_s = min(0.65 / 86400.0 * greenhouse_light_fraction,
-      max(0.0, (crop_biomass_kg - 5.0) * 0.03 / 86400.0));
-    der(crop_biomass_kg) = crop_growth_kg_s - crop_harvest_kg_s;
-    greenhouse_fresh_produce_kg_day = crop_harvest_kg_s * 86400.0;
     crew_food_solids_demand_kg_day = crew * dry_food_solids_kg_person_day;
     food_solids_resupply_kg_day = crew_food_solids_demand_kg_day;
 
-    sun_direction_norm = sqrt(max(1.0e-12,
-      sun_mount_x^2 + sun_mount_y^2 + sun_mount_z^2));
-    array_alignment = (sun_mount_x * array_normal_x
-      + sun_mount_y * array_normal_y + sun_mount_z * array_normal_z)
-      / sun_direction_norm;
-    array_incidence = min(1.0, max(0.0, array_alignment));
-    available_pv_w = array_area_m2 * pv_efficiency * pv_temperature_factor
-      * site_surface_irradiance_w_m2 * sun_visibility * array_incidence;
+    array_incidence = min(1.0, max(0.0, solar_incidence_from_model));
+    available_pv_w = max(0.0, solar_array_power_from_model_w);
     energy_service_fraction = if battery_energy_kwh > 0.0 then 1.0
       else min(1.0, available_pv_w / max(1.0, critical_support_power_reference_w));
     solar_array_power_w = available_pv_w;
@@ -256,7 +243,7 @@ package Habitat
     life_support_power_margin_w = available_pv_w + battery_bus_power_w - habitat_electrical_load_w;
     power_service_fraction = energy_service_fraction;
 
-    water_inventory_kg = potable_water_inventory_kg;
+    water_inventory_kg = max(0.0, water_inventory_from_model_kg);
     water_makeup_required_kg_day = max(0.0, -water_net_rate_kg_s * 86400.0);
     crew_oxygen_demand_kg_day = crew_oxygen_demand_kg_s * 86400.0;
     oxygen_generation_kg_day = oxygen_total_supply_kg_s * 86400.0;

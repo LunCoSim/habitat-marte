@@ -9,44 +9,14 @@ def Xform "World" (
     prepend apiSchemas = ["LunCoEpochAPI"]
 )
 {
-    custom double lunco:anchor:lat = -5.76
-    custom double lunco:anchor:lon = -35.998
-    custom double lunco:anchor:height = 167.0
-    custom int lunco:anchor:body = 399
     double lunco:time:epochJd = 2461357.1
     def Xform "HabitatMarte"
     {
         def Cube "Visual" (
             payload = @../assets/habitat_marte.glb@
+            active = false
         )
         {
-        }
-        def Xform "FieldRover" (
-            prepend references = @lunco://vessels/rovers/variants/rover_solar.usda@</RoverSolar>
-        )
-        {
-            custom double3 xformOp:translate = (2.6, 2.06, -7.0)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-            over "FrontCamera"
-            {
-                float focalLength = 18.0
-                float horizontalAperture = 36.0
-                float verticalAperture = 20.25
-            }
-            over "SolarPanel"
-            {
-                double parameters:area = 1.2
-                double parameters:efficiency = 0.1584
-                custom double inputs:cell_temperature_k = 318.15
-                over "PanelFrame"
-                {
-                    double3 xformOp:scale = (1.35, 0.02, 1.05)
-                }
-                over "PanelSurface"
-                {
-                    double3 xformOp:scale = (1.25, 0.003, 0.95)
-                }
-            }
         }
         def Xform "SiteEnvironment" (
             prepend references = @lunco://components/environment/probe.usda@</EnvironmentProbe>
@@ -64,8 +34,8 @@ def Xform "World" (
             custom string ui:displayName = "Habitat ECLSS and power"
             custom double inputs:ambient_temperature_k = 298.15
             custom double inputs:external_water_makeup_kg_day = 0.0
-            custom double inputs:direct_irradiance_w_m2
-            double inputs:direct_irradiance_w_m2.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_irradiance_w_m2>
+            custom double inputs:direct_irradiance_w_m2 = 589.0
+            double inputs:direct_irradiance_w_m2.connect = None
             custom double inputs:sun_visibility
             double inputs:sun_visibility.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_visibility>
             custom double inputs:sun_mount_x
@@ -76,6 +46,27 @@ def Xform "World" (
             double inputs:sun_mount_z.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_z>
             custom double inputs:site_atmospheric_transmission = 0.72
             custom double outputs:surface_irradiance_w_m2 = 0.0
+            custom double inputs:solar_array_power_from_model_w = 0.0
+            double inputs:solar_array_power_from_model_w.connect = </World/HabitatMarte/SolarArray.outputs:available_power_w>
+            custom double inputs:surface_irradiance_from_model_w_m2 = 0.0
+            double inputs:surface_irradiance_from_model_w_m2.connect = </World/HabitatMarte/SolarArray.outputs:surface_irradiance_w_m2>
+            custom double inputs:solar_incidence_from_model = 0.0
+            double inputs:solar_incidence_from_model.connect = </World/HabitatMarte/SolarArray.outputs:incidence_cosine>
+            custom double inputs:greenhouse_light_fraction_from_model = 0.0
+            double inputs:greenhouse_light_fraction_from_model.connect = </World/HabitatMarte/Greenhouse.outputs:light_fraction>
+            custom double inputs:greenhouse_co2_uptake_from_model_kg_s = 0.0
+            double inputs:greenhouse_co2_uptake_from_model_kg_s.connect = </World/HabitatMarte/Greenhouse.outputs:carbon_dioxide_uptake_kg_s>
+            custom double inputs:greenhouse_oxygen_from_model_kg_s = 0.0
+            double inputs:greenhouse_oxygen_from_model_kg_s.connect = </World/HabitatMarte/Greenhouse.outputs:oxygen_generation_kg_s>
+            custom double inputs:greenhouse_water_from_model_kg_s = 0.0
+            double inputs:greenhouse_water_from_model_kg_s.connect = </World/HabitatMarte/Greenhouse.outputs:water_use_kg_s>
+            custom double inputs:greenhouse_produce_from_model_kg_day = 0.0
+            double inputs:greenhouse_produce_from_model_kg_day.connect = </World/HabitatMarte/Greenhouse.outputs:fresh_produce_kg_day>
+            custom double inputs:water_inventory_from_model_kg = 1200.0
+            double inputs:water_inventory_from_model_kg.connect = </World/HabitatMarte/LifeSupportPlant/WaterRecoveryModel.outputs:inventory_kg>
+            custom double outputs:cabin_pco2_mmhg = 2.0
+            custom double outputs:power_service_fraction = 1.0
+            custom double outputs:water_net_rate_kg_s = 0.0
             def Scope "CabinOxygen" (
                 prepend apiSchemas = ["LunCoTelemetryAPI"]
             )
@@ -305,11 +296,165 @@ def Xform "World" (
                 rel lunco:telemetry:target = </World/HabitatMarte/LifeSupportModel>
             }
         }
+        def Xform "Terrain" (
+            payload = @../assets/habitat_parts/terrain.glb@
+            prepend apiSchemas = ["LunCoCatalogAPI"]
+        )
+        {
+            uniform bool lunco:spawnable = true
+            custom string ui:displayName = "Mars surface and local rock"
+        }
+        def Xform "CrewHabitat" (
+            payload = @../assets/habitat_parts/crew_habitat.glb@
+            prepend apiSchemas = ["LunCoCatalogAPI"]
+        )
+        {
+            uniform bool lunco:spawnable = true
+            custom string ui:displayName = "Crew habitat"
+        }
+        def Xform "ResearchLaboratory" (
+            payload = @../assets/habitat_parts/research_laboratory.glb@
+            prepend apiSchemas = ["LunCoCatalogAPI"]
+        )
+        {
+            uniform bool lunco:spawnable = true
+            custom string ui:displayName = "Research laboratory"
+        }
+        def Xform "OperationsModule" (
+            payload = @../assets/habitat_parts/operations_module.glb@
+            prepend apiSchemas = ["LunCoCatalogAPI"]
+        )
+        {
+            uniform bool lunco:spawnable = true
+            custom string ui:displayName = "Operations module"
+        }
+        def Xform "Greenhouse" (
+            payload = @../assets/habitat_parts/greenhouse.glb@
+            prepend apiSchemas = ["LunCoCatalogAPI", "LunCoProgramAPI"]
+        )
+        {
+            uniform bool lunco:spawnable = true
+            custom string ui:displayName = "Greenhouse crop and gas exchange"
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @twin://Habitat%20Marte/models/Habitat/Greenhouse.mo@
+            custom double parameters:cabin_volume_m3 = 120.0
+            custom double parameters:carbon_dioxide_gas_constant_j_kg_k = 188.9
+            custom double parameters:cabin_temperature_k = 295.15
+            custom double parameters:pressure_mmhg_to_pa = 133.322
+            custom double parameters:light_transmission = 0.65
+            custom double parameters:carbon_dioxide_capacity_kg_day = 0.45
+            custom double parameters:crop_water_capacity_kg_day = 3.0
+            custom double parameters:biomass_capacity_kg = 36.0
+            custom double parameters:fresh_yield_capacity_kg_day = 0.65
+            custom double parameters:biomass_growth_capacity_kg_day = 0.8
+            custom double inputs:surface_irradiance_w_m2 = 700.0
+            double inputs:surface_irradiance_w_m2.connect = </World/HabitatMarte/SolarArray.outputs:surface_irradiance_w_m2>
+            custom double inputs:sun_visibility = 1.0
+            double inputs:sun_visibility.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_visibility>
+            custom double inputs:cabin_pco2_mmhg = 2.0
+            double inputs:cabin_pco2_mmhg.connect = </World/HabitatMarte/LifeSupportModel.outputs:cabin_pco2_mmhg>
+            custom double inputs:power_service_fraction = 1.0
+            double inputs:power_service_fraction.connect = </World/HabitatMarte/LifeSupportModel.outputs:power_service_fraction>
+            custom double outputs:light_fraction = 0.0
+            custom double outputs:carbon_dioxide_uptake_kg_s = 0.0
+            custom double outputs:oxygen_generation_kg_s = 0.0
+            custom double outputs:water_use_kg_s = 0.0
+            custom double outputs:fresh_produce_kg_day = 0.0
+            custom double outputs:crop_biomass_kg = 20.0
+        }
+        def Xform "LifeSupportPlant" (
+            payload = @../assets/habitat_parts/life_support_plant.glb@
+            prepend apiSchemas = ["LunCoCatalogAPI"]
+        )
+        {
+            uniform bool lunco:spawnable = true
+            custom string ui:displayName = "Life support plant"
+            def Xform "WaterRecoveryModel" (
+                prepend apiSchemas = ["LunCoProgramAPI"]
+            )
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:sourceAsset = @twin://Habitat%20Marte/models/Habitat/WaterRecovery.mo@
+                custom string ui:displayName = "Potable-water storage and makeup"
+                custom double parameters:initial_inventory_kg = 1200.0
+                custom double inputs:net_water_rate_kg_s = 0.0
+                double inputs:net_water_rate_kg_s.connect = </World/HabitatMarte/LifeSupportModel.outputs:water_net_rate_kg_s>
+                custom double outputs:inventory_kg = 1200.0
+                custom double outputs:make_up_required_kg_day = 0.0
+            }
+        }
+        def Xform "SolarArray" (
+            payload = @../assets/habitat_parts/solar_array.glb@
+            prepend apiSchemas = ["LunCoCatalogAPI", "LunCoProgramAPI"]
+        )
+        {
+            uniform bool lunco:spawnable = true
+            custom string ui:displayName = "Site photovoltaic array"
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @twin://Habitat%20Marte/models/Habitat/SolarArray.mo@
+            custom double parameters:area_m2 = 23.8
+            custom double parameters:module_efficiency = 0.22
+            custom double parameters:temperature_factor = 0.9
+            custom double parameters:normal_x = 0.0
+            custom double parameters:normal_y = 0.988
+            custom double parameters:normal_z = 0.156
+            custom double inputs:direct_irradiance_w_m2 = 589.0
+            double inputs:direct_irradiance_w_m2.connect = None
+            custom double inputs:atmospheric_transmission = 0.72
+            custom double inputs:sun_visibility = 1.0
+            double inputs:sun_visibility.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_visibility>
+            custom double inputs:sun_mount_x = 0.0
+            double inputs:sun_mount_x.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_x>
+            custom double inputs:sun_mount_y = 1.0
+            double inputs:sun_mount_y.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_y>
+            custom double inputs:sun_mount_z = 0.0
+            double inputs:sun_mount_z.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_z>
+            custom double outputs:surface_irradiance_w_m2 = 0.0
+            custom double outputs:incidence_cosine = 0.0
+            custom double outputs:available_power_w = 0.0
+        }
+        def Xform "Communications" (
+            payload = @../assets/habitat_parts/communications.glb@
+            prepend apiSchemas = ["LunCoCatalogAPI"]
+        )
+        {
+            uniform bool lunco:spawnable = true
+            custom string ui:displayName = "Communications mast and instruments"
+        }
+        def Xform "SiteInfrastructure" (
+            payload = @../assets/habitat_parts/site_infrastructure.glb@
+            prepend apiSchemas = ["LunCoCatalogAPI"]
+        )
+        {
+            uniform bool lunco:spawnable = true
+            custom string ui:displayName = "Apron and site infrastructure"
+        }
+        def Xform "FieldRover" (
+            references = @../assets/rovers/school_skid_rover.usda@</SchoolSkidRover>
+            variants = { string "drivetrain" = "raycast"; string "generation" = "solar"; string "power" = "battery"; string "thermal" = "basic"; string "variation" = "authentic" }
+        )
+        {
+            custom double3 xformOp:translate = (8.8, 2.1, 4.8)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            float physxRigidBody:linearDamping = 0.5
+            float physxRigidBody:angularDamping = 2.0
+            float physics:mass = 1000.0
+            point3f physics:centerOfMass = (0.0, 0.0, 0.0)
+            float3 physics:diagonalInertia = (1028.0, 1354.0, 341.0)
+            custom double inputs:irradiance = 589.0
+            double inputs:irradiance.connect = None
+            over "FrontCamera"
+            {
+                float focalLength = 16.0
+                float horizontalAperture = 36.0
+                float verticalAperture = 20.25
+            }
+        }
     }
     def PhysicsScene "PhysicsScene"
     {
         vector3f physics:gravityDirection = (0.0, -1.0, 0.0)
-        float physics:gravityMagnitude = 9.8100004196167
+        float physics:gravityMagnitude = 3.7100000381469727
     }
     def DistantLight "Sun" (
         prepend references = @lunco://lighting/sun.usda@</Sun>
@@ -375,5 +520,10 @@ def Xform "World" (
         float2 clippingRange = (0.10000000149011612, 2500.0)
         custom double3 xformOp:translate = (32.0, 19.0, -39.0)
         uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+    def DomeLight "AmbientFill"
+    {
+        float inputs:intensity = 3500.0
+        color3f inputs:color = (0.550000011920929, 0.6000000238418579, 0.699999988079071)
     }
 }

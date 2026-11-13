@@ -47,7 +47,16 @@ Grande do Norte](https://canindesoares.com/habitat-marte-um-espaco-de-possibilid
   source for approximate municipal-seat coordinates and elevation used as a
   regional site anchor; the Habitat Marte pad position is not surveyed here.
 
-The station's current equipment sizing, site arrangement, installed PV power,
-and a Habitat Marte rover are not established by the sources above. Added
-engineering hardware and its ratings are study assumptions documented in
+## Rover model source
+
+- The rover visual and vehicle assembly are copied from Summer Space School's
+  `space-school-twin/sim/rovers/school_skid_rover.usda` into
+  `assets/rovers/school_skid_rover.usda`. The scene selects its four-wheel
+  skid-steer drivetrain, battery, solar generation, and basic motor thermal
+  model. This is a mission-study rover asset, not a documented Habitat Marte
+  vehicle or a claim about equipment installed at the analog station.
+
+The station's detailed equipment sizing, site arrangement, installed PV power,
+and vehicle are not established by the sources above. Added engineering
+hardware and its ratings are study assumptions documented in
 engineering/design-basis.md.
