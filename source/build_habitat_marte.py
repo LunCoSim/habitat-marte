@@ -996,8 +996,24 @@ def greenhouse_field(center, ground=0.96):
     for xx in (x - 0.53, x + 0.53):
         box("Greenhouse | entrance jamb", (xx, front, z0 + 1.23),
             (0.08, 0.12, 2.18), silver, 0.012)
-    box("Greenhouse | double service door", (x, front - 0.025, z0 + 1.19),
-        (0.95, 0.045, 1.98), window_mat, 0.02)
+    # The entry remains a glazed, framed threshold so the end-on view reads as
+    # a greenhouse instead of a dark opaque panel. Two narrow leaves preserve
+    # a plausible service-door layout and leave the crop aisle visible.
+    for side in (-1, 1):
+        leaf_x = x + side * 0.235
+        box(f"Greenhouse | glazed entry leaf {side}",
+            (leaf_x, front - 0.025, z0 + 1.19),
+            (0.43, 0.026, 1.88), greenhouse_door_glass, 0.006)
+        for edge in (-1, 1):
+            box(f"Greenhouse | entry leaf stile {side}-{edge}",
+                (leaf_x + edge * 0.205, front - 0.048, z0 + 1.19),
+                (0.026, 0.035, 1.94), silver, 0.005)
+        for rail_z in (0.25, 1.12):
+            box(f"Greenhouse | entry leaf rail {side}-{rail_z}",
+                (leaf_x, front - 0.048, z0 + rail_z),
+                (0.41, 0.035, 0.026), silver, 0.005)
+    box("Greenhouse | entry head", (x, front - 0.025, z0 + 2.30),
+        (1.14, 0.12, 0.08), silver, 0.012)
 
     # Three raised growing benches with drip channels and restrained crop forms.
     for row, xx in enumerate((x - 1.65, x, x + 1.65)):
@@ -1137,7 +1153,7 @@ def create_realistic_site():
     global tire, paver_a, paver_b, foundation, window_mat, roof_mat, wall_mat
     global door_mat, hvac_mat, utility_white, dark_metal, floor_mat, trough_mat
     global water_mat, tank_paint, brass_mat, status_glass, water_pipe_blue
-    global grey_pipe, oxygen_pipe_red, crop_mats
+    global grey_pipe, oxygen_pipe_red, crop_mats, greenhouse_door_glass
 
     concrete = material("Cast concrete and sealed yard", (0.42, 0.40, 0.36), 0.0, 0.92)
     silver = material("Galvanized steel and aluminium", (0.52, 0.55, 0.54), 0.62, 0.38)
@@ -1148,7 +1164,10 @@ def create_realistic_site():
     red_orange = material("Door and service marking", (0.57, 0.23, 0.12), 0.03, 0.71)
     glass_blue = material("Neutral insulated glazing", (0.18, 0.24, 0.27), 0.24, 0.20, 0.78)
     deep_glass = material("Water sight glass", (0.075, 0.18, 0.19), 0.15, 0.22, 0.92)
-    greenhouse_glass = material("Low glare polycarbonate", (0.54, 0.66, 0.62), 0.0, 0.23, 0.16)
+    greenhouse_glass = material("Clear low-iron greenhouse polycarbonate",
+                                (0.76, 0.86, 0.82), 0.0, 0.12, 0.055)
+    greenhouse_door_glass = material("Clear greenhouse entry glazing",
+                                     (0.82, 0.90, 0.88), 0.0, 0.10, 0.045)
     solar_blue = material("PV silicon laminate", (0.015, 0.028, 0.055), 0.58, 0.23)
     solar_grid = material("PV busbars", (0.42, 0.47, 0.51), 0.78, 0.28)
     tire = material("Rubber", (0.035, 0.038, 0.036), 0.0, 0.92)
