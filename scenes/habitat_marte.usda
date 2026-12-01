@@ -30,7 +30,7 @@ def Xform "World" (
         )
         {
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @twin://Habitat%20Marte/models/Habitat/package.mo@
+            uniform asset info:sourceAsset = @twin:/models/Habitat/package.mo@
             custom string ui:displayName = "Habitat ECLSS and power"
             custom double inputs:ambient_temperature_k = 298.15
             custom double inputs:external_water_makeup_kg_day = 0.0
@@ -39,11 +39,11 @@ def Xform "World" (
             custom double inputs:sun_visibility
             double inputs:sun_visibility.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_visibility>
             custom double inputs:sun_mount_x
-            double inputs:sun_mount_x.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_x>
+            double inputs:sun_mount_x.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_direction_x>
             custom double inputs:sun_mount_y
-            double inputs:sun_mount_y.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_y>
+            double inputs:sun_mount_y.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_direction_y>
             custom double inputs:sun_mount_z
-            double inputs:sun_mount_z.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_z>
+            double inputs:sun_mount_z.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_direction_z>
             custom double inputs:site_atmospheric_transmission = 0.72
             custom double outputs:surface_irradiance_w_m2 = 0.0
             custom double inputs:solar_array_power_from_model_w = 0.0
@@ -336,7 +336,7 @@ def Xform "World" (
             uniform bool lunco:spawnable = true
             custom string ui:displayName = "Greenhouse crop and gas exchange"
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @twin://Habitat%20Marte/models/Habitat/Greenhouse.mo@
+            uniform asset info:sourceAsset = @twin:/models/Habitat/Greenhouse.mo@
             custom double parameters:cabin_volume_m3 = 120.0
             custom double parameters:carbon_dioxide_gas_constant_j_kg_k = 188.9
             custom double parameters:cabin_temperature_k = 295.15
@@ -374,7 +374,7 @@ def Xform "World" (
             )
             {
                 uniform token info:implementationSource = "sourceAsset"
-                uniform asset info:sourceAsset = @twin://Habitat%20Marte/models/Habitat/WaterRecovery.mo@
+                uniform asset info:sourceAsset = @twin:/models/Habitat/WaterRecovery.mo@
                 custom string ui:displayName = "Potable-water storage and makeup"
                 custom double parameters:initial_inventory_kg = 1200.0
                 custom double inputs:net_water_rate_kg_s = 0.0
@@ -391,7 +391,7 @@ def Xform "World" (
             uniform bool lunco:spawnable = true
             custom string ui:displayName = "Site photovoltaic array"
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @twin://Habitat%20Marte/models/Habitat/SolarArray.mo@
+            uniform asset info:sourceAsset = @twin:/models/Habitat/SolarArray.mo@
             custom double parameters:area_m2 = 23.8
             custom double parameters:module_efficiency = 0.22
             custom double parameters:temperature_factor = 0.9
@@ -404,11 +404,11 @@ def Xform "World" (
             custom double inputs:sun_visibility = 1.0
             double inputs:sun_visibility.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_visibility>
             custom double inputs:sun_mount_x = 0.0
-            double inputs:sun_mount_x.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_x>
+            double inputs:sun_mount_x.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_direction_x>
             custom double inputs:sun_mount_y = 1.0
-            double inputs:sun_mount_y.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_y>
+            double inputs:sun_mount_y.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_direction_y>
             custom double inputs:sun_mount_z = 0.0
-            double inputs:sun_mount_z.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_mount_z>
+            double inputs:sun_mount_z.connect = </World/HabitatMarte/SiteEnvironment.outputs:sun_direction_z>
             custom double outputs:surface_irradiance_w_m2 = 0.0
             custom double outputs:incidence_cosine = 0.0
             custom double outputs:available_power_w = 0.0
