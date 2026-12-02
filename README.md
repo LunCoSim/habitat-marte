@@ -8,7 +8,70 @@ currently installed at Habitat Marte.
 
 ![Habitat Marte study site](renders/luncosim-editor-preview.png)
 
-Open this folder in LunCoSim with Open Twin. The USD scene composes the copied
+## Get started
+
+This repository is a LunCoSim **Twin**: a project folder with a `twin.toml`,
+the scene, and its models. You need LunCoSim and a copy of this folder.
+
+### 1. Install LunCoSim
+
+Download the latest nightly build for your platform from
+[LunCoSim nightly builds](https://github.com/LunCoSim/lunco-sim-updates#latest-nightly-releases)
+([all releases](https://github.com/LunCoSim/lunco-sim-updates/releases)).
+
+| Platform | File | How to start it |
+|---|---|---|
+| Windows x86-64 | `LunCoSim-Windows-x86_64.msi` | Run the installer, then use the Start-menu shortcut |
+| macOS Apple Silicon | `LunCoSim-macOS-Apple-Silicon.pkg` | Run the installer, then open `LunCoSim.app` |
+| macOS Intel | `LunCoSim-macOS-Intel.pkg` | Run the installer, then open `LunCoSim.app` |
+| Linux x86-64 | `LunCoSim-Linux-x86_64.AppImage` | `chmod +x LunCoSim-Linux-x86_64.AppImage`, then run it |
+
+Nightly builds are unsigned prereleases, so your operating system may ask you
+to confirm before it runs them.
+
+### 2. Download the Twin
+
+Clone the repository:
+
+```sh
+git clone https://github.com/LunCoSim/habitat-marte.git
+```
+
+Or, without Git, download the
+[ZIP archive](https://github.com/LunCoSim/habitat-marte/archive/refs/heads/main.zip)
+and unpack it.
+
+### 3. Open the Twin in LunCoSim
+
+1. Start LunCoSim.
+2. Choose **File → Open Folder/Twin…** (or **Open Twin** on the welcome card).
+3. Select the `habitat-marte` folder, the one that contains `twin.toml`.
+
+LunCoSim loads the default scene, `scenes/habitat_marte.usda`, with the
+station, greenhouse, solar field and rover.
+
+You can also start LunCoSim straight into the scene from a terminal. Pass the
+`.usda` file, not the folder:
+
+```sh
+/path/to/luncosim --scene /path/to/habitat-marte/scenes/habitat_marte.usda
+```
+
+### 4. Run the station model
+
+1. In the Twin browser, open the `Habitat.LifeSupport` model
+   (`models/Habitat/package.mo`).
+2. Use **Fast Run** with a duration of 24 hours for the baseline.
+3. Duplicate the run with solar power removed, then compare battery charge and
+   unmet electrical load for both runs in **Graphs**.
+
+`results/` holds the saved nominal and site-power-loss traces from this study.
+New to LunCoSim? See the
+[documentation](https://luncosim.github.io/luncosim-docs/).
+
+## What is in the scene
+
+The USD scene composes the copied
 four-wheel Summer Space School skid rover, a fixed solar source over red site
 terrain, an 84° horizontal site overview and 90° front rover camera, plus
 connected life-support and power models.
