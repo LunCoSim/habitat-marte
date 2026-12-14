@@ -71,8 +71,8 @@ New to LunCoSim? See the
 
 ## What is in the scene
 
-The USD scene composes the copied
-four-wheel Summer Space School skid rover, a fixed solar source over red site
+The USD scene composes the Lunokhod II Field Rover (the eight-wheel,
+Lunokhod 2-inspired rover copied from Summer Space School), a fixed solar source over red site
 terrain, an 84° horizontal site overview and 90° front rover camera, plus
 connected life-support and power models.
 
@@ -84,17 +84,18 @@ connected life-support and power models.
 - A visible ECLSS service skid with air-revitalization cabinets, oxygen/process
   gas receivers, potable- and grey-water vessels, service manifolds, and a
   radiator rack tied conceptually to the habitat model.
-- The Summer Space School four-wheel skid-steer rover with a battery bus,
-  sunlight tracker, working photovoltaic component, and rover cameras.
+- The Lunokhod II Field Rover: the eight-wheel, skid-steer, Lunokhod
+  2-inspired rover copied from Summer Space School (its `authentic`
+  variation), with a battery bus, a 2.0736 m² photovoltaic panel and its
+  camera mast payload.
 - A Modelica life-support model with cabin oxygen and carbon-dioxide balances,
   CO₂ removal, greenhouse gas exchange and crop stock, humidity and condensate
   recovery, water inventory and makeup demand, cabin thermal control, PV power,
   battery energy, atmospheric derating, and unmet-load outputs.
 - The station model converts the Sun probe's extra-atmospheric irradiance to a
   clear-sky surface value before calculating greenhouse light and array power.
-  The rover keeps its own local Sun probe, 1.2 m² photovoltaic panel, and
-  battery bus; its effective field efficiency includes the same clear-sky
-  derating assumption.
+  The rover's own panel and battery bus are separate from the station
+  model; the panel uses the engine solar-panel component's 30% efficiency.
 - Habitat outputs, including crew atmosphere, water, surface irradiance, solar
   power, and battery state, are available as model telemetry. The source is
   `models/Habitat/package.mo`.
@@ -131,7 +132,7 @@ or flight-ready life-support system.
 - source/build_habitat_marte.py — repeatable visual builder.
 - models/Habitat/package.mo — Modelica crew, atmosphere, water, crop, thermal,
   PV and battery model.
-- models/School*.mo — copied Modelica components used by the school rover.
+- models/School*.mo — copied Modelica components used by the Lunokhod II rover.
 - results/ — current one-day nominal and site-power-loss Modelica traces.
 - engineering/design-basis.md — ConOps, sources, assumptions, outputs and
   current fidelity limits.

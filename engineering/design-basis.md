@@ -37,12 +37,13 @@ The Modelica array uses a rounded 24 m² effective area and 22% reference
 efficiency. The clear-sky atmospheric transmission input is 0.72, reducing the
 1361 W/m² extra-atmospheric reference to 979.92 W/m² before visibility and
 incidence. This single factor is a site-study assumption, not a measured
-Habitat Marte weather value. The rover is the copied Summer Space School
-four-wheel skid-steer assembly with a 1.2 m² solar panel, battery bus, and
-solar tracker. Its 15.84% effective panel efficiency combines a 22% module
-assumption with the 0.72 clear-sky factor; cell temperature is held at
-318.15 K in the rover component. The rover and its ratings are proposed study
-equipment and do not stand in for documented Habitat Marte equipment.
+Habitat Marte weather value. The rover is the Lunokhod II Field Rover, the
+eight-wheel, skid-steer, Lunokhod 2-inspired rover copied from Summer Space
+School in its `authentic` variation. It carries a 2.0736 m² solar panel on
+the engine solar-panel component (30% efficiency, temperature-dependent
+power), a battery bus and a camera mast. The rover and its ratings are
+proposed study equipment and do not stand in for documented Habitat Marte
+equipment.
 
 The overview camera has an 84° horizontal field of view; the front rover
 camera is 90° for terrain inspection.
@@ -73,7 +74,7 @@ hardware.
 | Electrolysis energy | 5.3 kWh/kg O₂ | Generic study assumption; not a selected or qualified electrolyzer |
 | PV effective area / efficiency | 24 m² / 22% | Study assumptions; geometry is about 23.6 m² gross module area |
 | Clear-sky solar transmission | 0.72 | Constant site-study assumption applied to the extra-atmospheric Sun probe; not measured or weather dependent |
-| Rover panel | 1.2 m² / 15.84% effective | Proposed study rover; 22% module assumption × 0.72 transmission, with cell temperature held at 318.15 K |
+| Rover panel | 2.0736 m² / 30% efficiency | Proposed study rover; engine solar-panel component defaults with its temperature coefficient |
 | Battery | 24 kWh; initial 18 kWh | Study assumption, with 93% charge and 92% discharge efficiency |
 | Greenhouse CO₂ uptake | up to 0.45 kg/day | Study assumption; reduced light-dependent uptake, not a crop-specific measurement |
 | Fresh produce | up to 0.65 kg/day | Study assumption and a supplemental yield, not complete food closure |
