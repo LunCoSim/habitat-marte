@@ -466,7 +466,7 @@ def Xform "World" (
         token visibility = "invisible"
         custom double3 xformOp:translate = (0.0, 0.96, 0.0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        custom double3 xformOp:scale = (40.0, 1.0, 40.0)
+        custom double3 xformOp:scale = (40.0, 1.0, 30.0)
         custom rel material:binding:physics = </World/PhysicsMaterials/SiteSoil>
     }
     def Camera "Avatar" (
