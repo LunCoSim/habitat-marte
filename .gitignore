@@ -8,3 +8,5 @@
 .codex/
 .agents/
 .aws/
+# pictures are made by the tools; the docs link to published ones
+renders/

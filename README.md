@@ -6,7 +6,7 @@ informed by public photographs and descriptions; the rover, field PV system,
 and life-support plant are proposed study equipment, not claims about hardware
 currently installed at Habitat Marte.
 
-![Habitat Marte study site](renders/luncosim-editor-preview.png)
+![Habitat Marte study site](https://raw.githubusercontent.com/LunCoSim/habitat-marte/84bb4303a3323f6041a9ff62ecfc03f84c6b5aa4/renders/luncosim-editor-preview.png)
 
 ## Get started
 
